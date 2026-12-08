@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "AI Wedding Planner",
+    "slug": "aisle-and-ink",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.aisleandink.planner"
+    },
+    "android": {
+      "package": "com.aisleandink.planner"
+    }
+  }
+}

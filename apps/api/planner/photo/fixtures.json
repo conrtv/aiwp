@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Linden Frame Studio",
+    "excerpt": "Madison, Wisconsin. Documentary wedding photography and candid portraits. Eight-hour collections start at USD 2,300. Travel is priced separately.",
+    "price": "Published starting price · USD 2,300 for eight hours",
+    "floor": 2300
+  },
+  {
+    "name": "Lakeglass Photo Co.",
+    "excerpt": "Madison, Wisconsin. Natural-light wedding portraits and candid reception coverage. Custom pricing is supplied on request.",
+    "price": null
+  },
+  {
+    "name": "Orchard Street Pictures",
+    "excerpt": "Madison, Wisconsin. Editorial wedding portraits and film photography. Six-hour collections start at USD 2,100. Additional hours require a quote.",
+    "price": "Published starting price · USD 2,100 for six hours",
+    "floor": 2100
+  }
+]

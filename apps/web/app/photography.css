@@ -1,0 +1,133 @@
+.sidebar .brand {
+  white-space: normal;
+}
+.sidebar .brand span {
+  max-width: 145px;
+  line-height: 1.04;
+}
+.brand svg {
+  flex-shrink: 0;
+}
+.photo-overview {
+  margin-top: 18px;
+  border-left: 3px solid #809279;
+}
+.photo-overview h2,
+.photo-summary h2,
+.candidate h3 {
+  margin-top: 7px;
+}
+.photo-overview .row,
+.photo-summary .row,
+.candidate .row {
+  flex-wrap: wrap;
+}
+.photo-summary {
+  background: #eaf0e6;
+}
+.photo-summary small {
+  margin-top: 12px;
+}
+.photo-choices label {
+  margin-top: 8px;
+}
+.photo-choices input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  accent-color: var(--green);
+}
+.exclusion-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.candidate {
+  min-width: 0;
+}
+.candidate h3 {
+  font-size: 1.65rem;
+}
+.candidate blockquote {
+  margin: 14px 0 6px;
+  padding: 10px 14px;
+  background: #f3f2e9;
+  border-left: 2px solid #aeb9a5;
+  color: #465446;
+  overflow-wrap: anywhere;
+}
+.candidate a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  text-decoration: underline;
+}
+.photo-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 12px 0;
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.photo-facts dt {
+  font-weight: 600;
+  font-size: 0.79rem;
+}
+.photo-facts dd {
+  margin: 3px 0;
+  color: var(--muted);
+}
+details summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  padding: 7px 0;
+}
+.candidate .inquiry {
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+.candidate .contacted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.draft-button {
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .sidebar .brand span {
+    max-width: none;
+  }
+  .sidebar .brand {
+    font-size: 1.25rem;
+  }
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .sidebar nav button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    text-align: center;
+    padding: 5px 1px;
+  }
+  .sidebar nav svg {
+    height: 16px;
+  }
+  .candidate,
+  .photo-overview,
+  .photo-summary {
+    overflow-wrap: anywhere;
+  }
+  .exclusion-line > label {
+    width: 100%;
+  }
+}

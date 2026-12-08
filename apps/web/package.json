@@ -1,0 +1,24 @@
+{
+  "name": "@aisle/web",
+  "private": true,
+  "scripts": {
+    "types": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@aisle/api-client": "workspace:*",
+    "@aisle/design-tokens": "workspace:*",
+    "@supabase/supabase-js": "^2.50.0",
+    "next": "15.5.29",
+    "react": "19.1.4",
+    "react-dom": "19.1.4",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.4",
+    "@types/react": "~19.1.10",
+    "@types/react-dom": "~19.1.6",
+    "@types/node": "^22.15.0"
+  }
+}

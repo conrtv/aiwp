@@ -1,0 +1,45 @@
+name: Wedding planner workflows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      EXPO_NO_TELEMETRY: "1"
+      PHOTO_RESEARCH_PROVIDER: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+          python-version: "3.11"
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --project apps/api --frozen
+      - run: pnpm db:start
+      - run: pnpm env:local
+      - run: pnpm lint
+      - run: pnpm client:generate && git diff --exit-code -- packages/api-client
+      - run: pnpm typecheck && pnpm api:test
+      - run: pnpm build && pnpm mobile:bundle
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise real partner sessions and the Expo web shell
+        env:
+          EXPO_TEST_URL: http://localhost:8081
+        run: |
+          pnpm api > /tmp/planner-api.log 2>&1 &
+          pnpm worker > /tmp/planner-worker.log 2>&1 &
+          node scripts/client.mjs web start > /tmp/planner-web.log 2>&1 &
+          python -m http.server 8081 --bind 127.0.0.1 --directory apps/mobile/dist > /tmp/planner-mobile.log 2>&1 &
+          for url in http://127.0.0.1:8000/health http://localhost:3000 http://localhost:8081; do
+            curl --fail --retry 20 --retry-delay 1 --retry-all-errors "$url" --output /dev/null
+          done
+          pnpm test:browser

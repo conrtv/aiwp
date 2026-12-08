@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Unknown date",
+    "profile": {
+      "season": "next autumn"
+    },
+    "expect": {
+      "relative": true
+    }
+  },
+  {
+    "name": "Venue already booked",
+    "profile": {
+      "completed": [
+        "venue"
+      ]
+    },
+    "expect": {
+      "absent": "venue"
+    }
+  },
+  {
+    "name": "Tight budget",
+    "profile": {
+      "budget": 4500,
+      "currency": "USD"
+    },
+    "expect": {
+      "budget_title": "4,500",
+      "photography_title": "shorter"
+    }
+  },
+  {
+    "name": "Changed preference",
+    "profile": {
+      "priorities": "candid photography"
+    },
+    "previous_profile": {
+      "priorities": "music"
+    },
+    "expect": {
+      "high": "photography",
+      "normal": "music"
+    }
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "name": "@aisle/design-tokens",
+  "private": true,
+  "main": "./index.json"
+}
