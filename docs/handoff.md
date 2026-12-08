@@ -1,6 +1,39 @@
 # Engineering handoff
 
-## Current increment · Find our photographer
+## Current increment · Meeting your planner
+
+The [customer journey](product/customer-journey.md) is the authoritative experience specification. Read the [assessment](product/realignment.md) for the baseline findings and implementation sequence. Both original Chromium journeys passed before work began.
+
+The web entry now invites a couple to meet their planner. The consultation saves each confirmed group of answers, including planning stage, vision, priorities, traditions, preferred delegation and existing bookings. Newly engaged couples start with vision. Couples already planning or close to their date start with settled arrangements. They can skip, go back, leave and resume, or use the direct profile editor. The local planner compresses suggested lead times for late arrivals.
+
+Finishing the consultation commits its completion and the plan request together. Either partner can return to the home briefing, review suggested milestones, inspect a starting budget split, edit or approve a subset and see recorded progress. The budget split is an illustrative 50/40/10 starting point applied to the target, rounded in the display currency. Approval applies selected tasks. It does not create financial commitments. Natural-language entry uses bounded intent routing for status, roadmap, budget target and photography handoffs. There is no general conversation history or autonomous communication integration.
+
+Photographer discovery still accepts a brief without names or files. Members can also paste a quote alongside an existing studio. That source text stays attached to the supplied candidate for review. Availability, outreach and booking are distinct. The app records manual contact only after explicit member action.
+
+### Architecture and local setup
+
+The existing authentication, wedding membership, shared client, private schema, leases, bounded retries, evidence, stale checks and atomic approval boundary remain in use. The new migration changes only the default profile for newly created weddings. Existing profile editors preserve new consultation fields they omit. Old weddings and queued snapshots remain readable. Run `pnpm exec supabase migration up --local`, then restart API, worker and web together. The new profile schema and worker need to run together on a shared queue. The migration was applied to the existing local database and all three local processes were restarted.
+
+The previous full profile form reused its budget and guest-count field names for completion checkboxes. The editor now saves those flags independently. Previously recorded flags are preserved because historical records do not distinguish an accidental value from an intentional one. Members can correct them in Wedding profile and regenerate their plan.
+
+### Verification
+
+| Check | Evidence |
+| --- | --- |
+| Final local build | Both redesigned Chromium journeys passed together on the normal local app at localhost:3000 in 56.6 seconds, including the regression assertions for unfinished budget and guest milestones. |
+| Baseline | Both original production Chromium journeys passed with two real local Supabase identities per wedding before redesign. |
+| Booked venue | The owner selected “already planning”, recorded the venue, reloaded mid-consultation, supplied a season and budget, invited a partner and delegated the roadmap. The partner answered the deposit question at phone width. The proposal omitted both confirmed bookings and retained the unfinished budget and guest milestones. The partner reviewed the budget split, edited and approved milestones, then completed one. The owner returned to the same plan and approval history. Direct outsider reads and writes returned 404. |
+| Newly engaged | The owner chose a style and priorities, supplied Madison, skipped unknowns, requested a plan, then used “Find our photographer” from the planner input. They commissioned research with zero names, excluded a studio and closed the browser. The partner reviewed the labelled fixture evidence, prepared an inquiry and recorded manual contact. A reload showed who owed a reply. Supplied names and a pasted quote returned to the same shortlist with their provenance. |
+| Automated checks | ESLint and Ruff passed. Web and mobile type checks passed. All 20 PostgreSQL and workflow tests passed, including consultation revision conflict, legacy profile writes, concurrent handoff replay and late arrivals. Regenerated OpenAPI and TypeScript were byte-identical on a second generation. Next.js production build and iOS, Android and web Expo exports passed. The test client emitted a dependency deprecation warning and Next.js emitted its existing ESLint plugin advisory. |
+| Integration boundaries | Auth, FastAPI, the worker and PostgreSQL were real local services. Plan generation used the deterministic provider. Photography used the labelled Madison fixture and couple-supplied text. No OpenAI or Brave key was configured. Live research quality, live model quality, hosted operation and native-device use remain unverified. |
+
+Run the commands in the [README](../README.md). The browser suite saves screenshots of the landing, consultation handoff and mobile briefing in its Playwright output directory. An isolated local verification stack can use `PLANNER_WEB_URL` for the Playwright base URL. Align the web build’s public API URL and server CORS origin with that stack.
+
+**Next customer experience.** Let either partner bring an actual studio reply back to the saved objective, compare equivalent coverage with unknown travel fees visible, then confirm a booking and its included deposit exactly once. The lifecycle roadmap continues through authorized follow-ups, other vendors, design and website, wedding party, guests, final preparation and wedding-day coordination.
+
+The [landing photograph](../apps/web/public/garden-engagement.webp) was generated with the built-in image tool. The generation prompt was “Photorealistic-natural editorial engagement photograph for a wedding planner. Vertical 3:4 frame, a newly engaged couple in informal linen clothing walking hand in hand away from the camera, along a winding path in a green walled cottage garden, quiet intimacy, loose foreground blooms, late afternoon light, soft warm ivory and muted sage foliage, fine film grain, a sense of space, no text or graphics.”
+
+## Historical increment · Find our photographer
 
 The responsive web app accepts a photography brief from either partner, reuses existing wedding details and works after the requester closes the app. A returning partner can inspect the sources and open questions, choose studios, preview or copy drafts, and record contact separately for each studio. The job stays open while replies are outstanding. A couple with names enters the same review flow directly. A studio exclusion persists across searches until a member corrects it.
 
@@ -60,4 +93,3 @@ The deterministic provider covers eight stable task categories. It uses confirme
 - No native device or simulator was available. Launch `pnpm mobile` on a compatible device with reachable API and Auth URLs. Verify health, sign in as the invited member, and confirm the shared wedding appears.
 - The mobile shell currently covers connection and workspace discovery. The web app owns onboarding and review. The activity view shows the most recent 150 events, and the last-visit marker is specific to the browser.
 - Local Auth auto-confirms fictional accounts. Hosted rollout needs email confirmation, a restricted database role, migrations and supervised API/worker processes. The local build emitted a Next-specific ESLint plugin advisory and the Python test client emitted a dependency deprecation warning. Neither failed its check.
-

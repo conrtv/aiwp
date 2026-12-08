@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -49,3 +50,10 @@ def test_reject_invalid_proposal(invalid):
         ctx.profile.completed = ["budget"]
     with pytest.raises(ValueError):
         validate(ctx, proposal)
+
+
+def test_late_arrival_with_a_venue_starts_at_remaining_work():
+    p = Profile(planning_stage="coming_up", wedding_date=date.today() + timedelta(days=15), completed=["venue"])
+    proposal = deterministic(Context(profile=p, tasks=[]))
+    assert all(t.key != "venue" and t.weeks_before <= 2 for t in proposal.tasks)
+    assert any("condensed" in assumption for assumption in proposal.assumptions)

@@ -6,7 +6,7 @@ import "./photography.css";
 
 export const metadata: Metadata = {
   title: "AI Wedding Planner",
-  description: "Your shared wedding plan and planning desk.",
+  description: "Meet your personal AI wedding planner. Delegate your roadmap and photographer search, then return to decisions you can make together.",
 };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

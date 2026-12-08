@@ -8,6 +8,8 @@ PostgreSQL is the source of truth. Domain tables live in the private `planner` s
 
 A creator and invited partner have equal planning rights. Invitations are user-shared links. The server stores a SHA-256 digest of a random token, recipient email, inviter, expiry and redemption time. Authenticated redemption consumes the token and creates membership atomically. The web client carries the token in the URL fragment, clears it from the address bar, and retains it in session storage until acceptance.
 
+See the [agent architecture](agent-architecture.md) for customer handoffs and the [data model](data-model.md) for record ownership.
+
 ## Wedding memory
 
 A versioned, validated JSON profile holds nullable facts, preferences, explicit completed categories and additional decision notes. Unknowns stay null. Profile and task events retain the author, time and changed values. A checked completed category is a confirmed decision. Vendor interest stays a preference. The development provider uses explicit categories for booking suppression. The live prompt also receives decision notes as data.

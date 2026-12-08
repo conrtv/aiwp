@@ -14,7 +14,7 @@ import { result, when, type Run, type Workspace } from "./shared";
 type Props = { w: Workspace; api: PlannerClient; perform: Run; busy: boolean };
 type Search = Models["Search"];
 const labels: Record<Search["state"], string> = {
-  queued: "Research queued",
+  queued: "Waiting to begin research",
   running: "Research in progress",
   needs_input: "Needs your input",
   ready_for_review: "Shortlist ready",
@@ -44,7 +44,11 @@ export function PhotoOverview({ w, open }: { w: Workspace; open: () => void }) {
           </h2>
         </div>
         <button className="secondary" onClick={open}>
-          {job ? "Open search" : "View photography"}
+          {job
+            ? "Open search"
+            : done
+              ? "View booking"
+              : "Have my planner handle this"}
           <ArrowRight size={16} />
         </button>
       </div>
@@ -79,11 +83,24 @@ function BriefForm({
   const [version] = useState(job?.updated_at);
   const brief = job?.snapshot.brief;
   const [existing, setExisting] = useState(Boolean(brief?.names?.length));
+  const [namesText, setNamesText] = useState(brief?.names?.join("\n") || "");
+  const [withQuotes, setWithQuotes] = useState(
+    Boolean(Object.keys(brief?.quotes || {}).length),
+  );
+  const [quotes, setQuotes] = useState<Record<string, string>>(
+    brief?.quotes || {},
+  );
+  const names = namesText
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   const [omissions, setOmissions] = useState(
     w.photography_exclusions.map((i) => ({ ...i })),
   );
   const area = w.profile.location,
-    style = w.profile.priorities;
+    style = [w.profile.aesthetic, w.profile.priorities]
+      .filter(Boolean)
+      .join(", ");
   return (
     <form
       className="panel form-panel"
@@ -103,6 +120,11 @@ function BriefForm({
           ceiling: val("ceiling"),
           hours: val("hours") ? Number(val("hours")) : null,
           names,
+          quotes: Object.fromEntries(
+            names
+              .filter((name) => withQuotes && quotes[name]?.trim())
+              .map((name) => [name, quotes[name]]),
+          ),
         };
         void perform(async () => {
           if (job && version) {
@@ -134,15 +156,15 @@ function BriefForm({
     >
       <div>
         <p className="eyebrow">
-          <Camera size={15} /> Research brief
+          <Camera size={15} /> Your photography brief
         </p>
         <h2>{job ? "Update your search" : "Find our photographer"}</h2>
       </div>
       <p>
-        Your profile supplies{" "}
+        I’ll use{" "}
         {w.profile.wedding_date || w.profile.season || "flexible timing"}
         {area ? " in " + area : ""}.
-        {style ? " Your priorities: " + style + "." : ""}
+        {style ? " Your priorities include " + style + "." : ""}
       </p>
       <fieldset className="photo-choices">
         <legend>Where should your planner start?</legend>
@@ -162,21 +184,46 @@ function BriefForm({
             checked={existing}
             onChange={() => setExisting(true)}
           />{" "}
-          We already have names
+          We already have names or quotes
         </label>
       </fieldset>
       {existing ? (
-        <label>
-          Photographer names · one per line
-          <textarea
-            name="names"
-            rows={3}
-            maxLength={846}
-            defaultValue={brief?.names?.join("\n") || ""}
-            required
-          />
-          <small>Bring up to six names to the shortlist.</small>
-        </label>
+        <>
+          <label>
+            Photographer names · one per line
+            <textarea
+              name="names"
+              rows={3}
+              maxLength={846}
+              value={namesText}
+              onChange={(e) => setNamesText(e.target.value)}
+              required
+            />
+            <small>Bring up to six names to the shortlist.</small>
+          </label>
+          <label className="inline">
+            <input
+              type="checkbox"
+              checked={withQuotes}
+              onChange={(e) => setWithQuotes(e.target.checked)}
+            />
+            We already have quotes
+          </label>
+          {withQuotes &&
+            [...new Set(names)].slice(0, 6).map((name) => (
+              <label key={name}>
+                Quote from {name}
+                <textarea
+                  maxLength={3000}
+                  value={quotes[name] || ""}
+                  onChange={(e) =>
+                    setQuotes({ ...quotes, [name]: e.target.value })
+                  }
+                  placeholder="Paste the studio’s original terms"
+                />
+              </label>
+            ))}
+        </>
       ) : w.photography_provider === "fixture" ? (
         <p className="notice">
           Demo research uses fictional Madison, Wisconsin studios. Select
@@ -343,6 +390,14 @@ function CandidateCard({
       </div>
       <p>{c.fit}</p>
       <blockquote>{c.evidence.excerpt}</blockquote>
+      {c.evidence.supplied_quote && (
+        <details open>
+          <summary>Quote supplied by you</summary>
+          <blockquote className="inquiry">
+            {c.evidence.supplied_quote}
+          </blockquote>
+        </details>
+      )}
       {c.evidence.url && (
         <a href={c.evidence.url} target="_blank" rel="noopener noreferrer">
           Open source page <ExternalLink size={13} />
@@ -359,7 +414,12 @@ function CandidateCard({
       <dl className="photo-facts">
         <div>
           <dt>Pricing</dt>
-          <dd>{c.evidence.price || "Itemized quote needed"}</dd>
+          <dd>
+            {c.evidence.price ||
+              (c.evidence.supplied_quote
+                ? "See your supplied quote above"
+                : "Itemized quote needed")}
+          </dd>
         </div>
         <div>
           <dt>Availability</dt>
@@ -629,7 +689,7 @@ export function Photography(props: Props) {
       <details className="panel">
         <summary>Close this search</summary>
         <p>
-          Close the job when you no longer need a shortlist. Recorded contact
+          Close the search when you no longer need a shortlist. Recorded contact
           history stays in Activity.
         </p>
         <button

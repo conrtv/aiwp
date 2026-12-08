@@ -124,7 +124,11 @@ def profile(wid: UUID, body: m.ProfileEdit, user: Member = User):
     with connect() as db:
         w = wedding_for(db, wid, user, True)
         check_revision(w, body.revision)
-        saved = save_profile(db, w, body.profile, user.id)
+        # Older full-profile editors do not know about the consultation fields.
+        current = Profile.model_validate(w["profile"])
+        protected = {"consultation_step", "planning_stage", "aesthetic", "traditions", "delegation"}
+        retained = {key: getattr(current, key) for key in protected - body.profile.model_fields_set}
+        saved = save_profile(db, w, body.profile.model_copy(update=retained), user.id)
         return {"revision": saved["revision"]}
 
 
@@ -179,6 +183,13 @@ def submit(wid: UUID, body: m.RequestJob, user: Member = User):
                             ('queued','running','ready_for_review','needs_input')""",
             (wid, VERSION),
         ).fetchone()
+        if body.consultation_revision is not None:
+            check_revision(w, body.consultation_revision)
+            profile = Profile.model_validate(w["profile"])
+            if profile.consultation_step != "handoff" or row:
+                raise HTTPException(409, "Review the latest consultation and plan before continuing.")
+            profile.consultation_step = None
+            w = save_profile(db, w, profile, user.id)
         if not row:
             snapshot = context_for(w, task_rows(db, wid)).model_dump(mode="json")
             row = db.execute(

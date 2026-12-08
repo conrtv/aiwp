@@ -36,6 +36,11 @@ export function ProfileForm({
                 body: {
                   revision: base.revision,
                   profile: {
+                    ...p,
+                    planning_stage: s("stage") as typeof p.planning_stage,
+                    aesthetic: s("aesthetic"),
+                    traditions: s("traditions"),
+                    delegation: s("delegation"),
                     wedding_date: s("date"),
                     season: s("season"),
                     location: s("location"),
@@ -44,7 +49,7 @@ export function ProfileForm({
                     currency: s("currency") || "USD",
                     priorities: s("priorities"),
                     decisions: s("decisions"),
-                    completed: categories.filter((x) => f.has(x)),
+                    completed: categories.filter((x) => f.has("complete-" + x)),
                     unassigned_deposit: f.has("deposit"),
                   },
                 },
@@ -58,6 +63,15 @@ export function ProfileForm({
         <p className="muted">
           Share what you know. You can fill in the rest later.
         </p>
+        <label>
+          Where you are in planning
+          <select name="stage" defaultValue={p.planning_stage || ""}>
+            <option value="">Still figuring it out</option>
+            <option value="newly_engaged">Newly engaged</option>
+            <option value="already_planning">Already planning</option>
+            <option value="coming_up">Wedding coming up soon</option>
+          </select>
+        </label>
         <div className="form-grid">
           <label>
             Wedding date
@@ -126,6 +140,30 @@ export function ProfileForm({
             defaultValue={p.priorities || ""}
           />
         </label>
+        <label>
+          Wedding vision
+          <input
+            name="aesthetic"
+            maxLength={500}
+            defaultValue={p.aesthetic || ""}
+          />
+        </label>
+        <label>
+          Traditions, access needs or things to avoid
+          <textarea
+            name="traditions"
+            maxLength={500}
+            defaultValue={p.traditions || ""}
+          />
+        </label>
+        <label>
+          What you’d like to hand over
+          <input
+            name="delegation"
+            maxLength={500}
+            defaultValue={p.delegation || ""}
+          />
+        </label>
         <fieldset>
           <legend>What have you already taken care of?</legend>
           <div className="checks">
@@ -133,7 +171,7 @@ export function ProfileForm({
               <label key={x}>
                 <input
                   type="checkbox"
-                  name={x}
+                  name={"complete-" + x}
                   defaultChecked={p.completed?.includes(x)}
                 />
                 {x === "venue"

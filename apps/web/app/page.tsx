@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { plannerClient, type Models } from "@aisle/api-client";
-import { ArrowRight, BookOpen, Check, Feather, Flower2 } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Brand, result, type Run } from "./shared";
 import { Desk } from "./desk";
 
@@ -11,42 +11,14 @@ const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const auth = authUrl && authKey ? createClient(authUrl, authKey) : null;
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-function Folio() {
-  return (
-    <aside className="folio" aria-label="Wedding planning folio">
-      <div className="folio-shadow">
-        <div className="folio-cover">
-          <div className="cover-frame">
-            <Flower2 size={58} strokeWidth={0.85} />
-            <span className="cover-title">
-              Our wedding
-              <br />
-              <i>plan</i>
-            </span>
-            <span className="cover-rule" />
-            <span className="cover-sign">AI Wedding Planner</span>
-          </div>
-        </div>
-        <div className="ribbon" />
-      </div>
-      <div className="paper-slip">
-        <Feather size={23} />
-        <span>Planning notes</span>
-        <i />
-        <i />
-        <i />
-      </div>
-    </aside>
-  );
-}
-
 export default function Page() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
     [notice, setNotice] = useState("");
-  const [signup, setSignup] = useState(false),
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [signup, setSignup] = useState(true),
     [ticket, setTicket] = useState("");
   const [list, setList] = useState<Models["Wedding"][] | null>(null),
     [wid, setWid] = useState("");
@@ -161,6 +133,17 @@ export default function Page() {
     <div className="welcome">
       <header>
         <Brand />
+        {!session && (
+          <button
+            className="text-button"
+            onClick={() => {
+              setSignup(false);
+              setAccountOpen(true);
+            }}
+          >
+            Sign in
+          </button>
+        )}
         {session && (
           <button
             className="text-button"
@@ -177,7 +160,7 @@ export default function Page() {
       <main className="welcome-main">
         <section className="welcome-copy">
           <p className="eyebrow">
-            <span /> Your wedding workspace
+            <span /> Your personal wedding planner
           </p>
           <h1>
             {session ? (
@@ -189,16 +172,12 @@ export default function Page() {
                 </>
               ) : (
                 <>
-                  Your wedding
-                  <br />
-                  <em>starts here.</em>
+                  What should I <em>call you?</em>
                 </>
               )
             ) : (
               <>
-                Your planning
-                <br />
-                <em>desk.</em>
+                Enjoy being <em>engaged.</em>
               </>
             )}
           </h1>
@@ -206,11 +185,21 @@ export default function Page() {
             {session
               ? ticket
                 ? "Accept the invitation to share a wedding profile, decisions, and plan."
-                : "Give your shared workspace a name. You can start with as little as a season in mind."
-              : "Build a shared wedding plan, shortlist photographers, and prepare the questions you want to ask them."}
+                : "Your names or a nickname will do. You can invite your partner whenever you’re ready."
+              : "We’ll handle the planning. Tell your AI planner what matters to you, then leave your wedding roadmap and photographer shortlist with us."}
           </p>
           {feedback}
-          {!session ? (
+          {!session && !accountOpen && !ticket ? (
+            <button
+              className="primary"
+              onClick={() => {
+                setSignup(true);
+                setAccountOpen(true);
+              }}
+            >
+              Meet your planner <ArrowRight size={17} />
+            </button>
+          ) : !session ? (
             <form
               className="auth-form"
               onSubmit={(e) => {
@@ -278,7 +267,7 @@ export default function Page() {
                   ? "Please wait…"
                   : signup
                     ? "Create your account"
-                    : "Sign in to your desk"}
+                    : "Open my planner"}
                 <ArrowRight size={17} />
               </button>
             </form>
@@ -320,7 +309,7 @@ export default function Page() {
               }}
             >
               <label>
-                Wedding name
+                Your names or wedding nickname
                 <input
                   name="name"
                   maxLength={100}
@@ -329,7 +318,7 @@ export default function Page() {
                 />
               </label>
               <button className="primary" disabled={busy}>
-                <BookOpen size={17} /> Create wedding workspace
+                Start our consultation <ArrowRight size={16} />
               </button>
             </form>
           )}
@@ -345,7 +334,11 @@ export default function Page() {
             </button>
           )}
         </section>
-        <Folio />
+        <div
+          className="engagement-photo"
+          role="img"
+          aria-label="An engaged couple walking together through a sunlit garden"
+        />
       </main>
     </div>
   );

@@ -24,7 +24,7 @@ def snapshot(wedding, brief: Brief, exclusions, mode):
         brief=brief,
         provider=mode,
         area=brief.area or profile.location,
-        style=brief.style or profile.priorities,
+        style=brief.style or ", ".join(s for s in (profile.aesthetic, profile.priorities) if s) or None,
         date=profile.wedding_date,
         season=None if profile.wedding_date else profile.season,
         currency=profile.currency,

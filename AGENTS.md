@@ -1,6 +1,10 @@
 # Repository instructions
 
-Start with [setup and root commands](README.md), [architecture](docs/architecture.md) and the [handoff](docs/handoff.md). The [product brief](docs/product-brief.md) sets the decision rights. The [roadmap](docs/roadmap.md) tracks future work.
+Before designing, implementing or changing customer-facing functionality, read the [complete customer journey](docs/product/customer-journey.md) in its entirety. Its conversations, screens, proactive behavior and transitions are the authoritative experience specification. It takes precedence over older briefs, implementation plans and roadmap items. Preserve security, reliability and data integrity.
+
+Consult the [vision](docs/product/vision.md), [experience principles](docs/product/experience-principles.md), [planner personality](docs/product/planner-personality.md), [feature specification](docs/product/feature-specification.md) and [design direction](docs/product/design-direction.md). Identify the journey moment, delegated outcome, known facts, executable work, missing authority, persistence, result and downstream record changes before implementing. Demonstrate each increment with fictional weddings and distinguish live integrations from fixtures.
+
+Read [setup and root commands](README.md), [architecture](docs/architecture.md), [decision rights](docs/product-brief.md), [roadmap](docs/roadmap.md) and the [handoff](docs/handoff.md).
 
 - Use Node 24, pinned pnpm, Python 3.11 and uv. Commit workspace and Python lockfiles with dependency changes.
 - Run `pnpm db:start`, `pnpm env:local` on a new checkout, then `pnpm api`, `pnpm worker`, and `pnpm web` in separate terminals. `pnpm mobile` starts Expo.

@@ -7,45 +7,33 @@ import {
 } from "react";
 import type { Models, PlannerClient } from "@aisle/api-client";
 import {
-  ArrowRight,
   BookOpen,
-  CalendarDays,
   Camera,
-  CheckCheck,
   ChevronRight,
-  CircleHelp,
   ClipboardList,
+  CheckCheck,
   Clock3,
   Feather,
   Flower2,
-  LayoutDashboard,
   LogOut,
-  MapPin,
   Settings2,
-  Sparkles,
-  UsersRound,
 } from "lucide-react";
-import {
-  Brand,
-  categories,
-  result,
-  states,
-  when,
-  type Run,
-  type Workspace,
-} from "./shared";
+import { Brand, result, when, type Run, type Workspace } from "./shared";
 import { ProfileForm } from "./profile";
 import { Plan, Review } from "./review";
-import { Photography, PhotoOverview } from "./photography";
+import { Consultation } from "./consultation";
+import { Briefing } from "./briefing";
+import { PlannerRequest, type Destination } from "./planner-request";
+import { Photography } from "./photography";
 
 const navigation = [
-  { name: "Overview", icon: LayoutDashboard },
+  { name: "Home", icon: Feather },
   { name: "Wedding profile", icon: Settings2 },
   { name: "Our plan", icon: BookOpen },
   { name: "Photography", icon: Camera },
   { name: "Activity", icon: Clock3 },
 ] as const;
-type Tab = (typeof navigation)[number]["name"];
+type Tab = Destination;
 type Props = {
   wid: string;
   api: PlannerClient;
@@ -58,6 +46,28 @@ type Props = {
   switchWedding: (id: string) => void;
   signOut: () => void;
 };
+function weddingHeading(date?: string | null, season?: string | null) {
+  if (!date) return season || "Your wedding";
+  const today = new Date();
+  const todayDay = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const days = Math.round(
+    (Date.parse(date + "T00:00:00Z") - todayDay) / 86400000,
+  );
+  const formatted = new Date(date + "T12:00:00").toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  return days === 0
+    ? "Your wedding day"
+    : days > 0
+      ? formatted + " · " + days + " days to go"
+      : formatted;
+}
 export function Desk({
   wid,
   api,
@@ -70,11 +80,12 @@ export function Desk({
   switchWedding,
   signOut,
 }: Props) {
-  const [tab, setTab] = useState<Tab>("Overview"),
+  const [chosenTab, setTab] = useState<Tab | null>(null),
     [w, setW] = useState<Workspace | null>(null);
   const [loadError, setLoadError] = useState(""),
     [saved, setSaved] = useState("");
   const serial = useRef(0);
+  const [loadedRefreshKey, setLoadedRefreshKey] = useState(refreshKey);
   const [lastVisit] = useState(() =>
     localStorage.getItem("visit:" + email + wid),
   );
@@ -89,6 +100,7 @@ export function Desk({
       );
       if (serial.current === n) {
         setW(data);
+        setLoadedRefreshKey(refreshKey);
         setLoadError("");
       }
     } catch (e) {
@@ -97,7 +109,7 @@ export function Desk({
           e instanceof Error ? e.message : "Unable to load your workspace.",
         );
     }
-  }, [api, wid]);
+  }, [api, wid, refreshKey]);
   useEffect(() => {
     void load();
     return () => {
@@ -122,14 +134,25 @@ export function Desk({
       setSaved("");
       await action();
       await load();
-      setSaved("Workspace updated.");
+      setSaved("Changes saved.");
     });
-  const job = w?.jobs[0],
-    active =
-      job &&
-      ["queued", "running", "ready_for_review", "needs_input"].includes(
-        job.state,
+  const job = w?.jobs[0];
+  const consultationOpen = Boolean(
+    w?.profile.consultation_step && !w?.jobs.length,
+  );
+  const tab =
+    chosenTab === "Consultation" && !consultationOpen
+      ? "Home"
+      : (chosenTab ?? (consultationOpen ? "Consultation" : "Home"));
+  const build = () =>
+    perform(async () => {
+      await result(
+        api.POST("/weddings/{wid}/jobs", {
+          params: { path: { wid } },
+          body: { request_id: crypto.randomUUID() },
+        }),
       );
+    });
   const changeTab = (t: Tab) => {
     setTab(t);
     setSaved("");
@@ -176,8 +199,13 @@ export function Desk({
       <main className="desk">
         <header className="desk-head">
           <span>
-            <Flower2 size={16} /> Wedding workspace
+            <Flower2 size={16} /> Your personal planner
           </span>
+          {w && tab !== "Consultation" && (
+            <a className="text-button" href="#planner-request">
+              Ask your planner
+            </a>
+          )}
           {weddings.length > 1 ? (
             <select
               aria-label="Switch wedding"
@@ -190,9 +218,7 @@ export function Desk({
                 </option>
               ))}
             </select>
-          ) : (
-            <span>{w?.name}</span>
-          )}
+          ) : null}
         </header>
         <div className="content">
           {feedback}
@@ -202,7 +228,7 @@ export function Desk({
             </div>
           )}
           {saved && (
-            <p className="notice" role="status">
+            <p className="saved-status" role="status">
               {saved}
             </p>
           )}
@@ -212,234 +238,37 @@ export function Desk({
             <>
               <p className="eyebrow">
                 <span />
-                {w.name}
+                {tab === "Home"
+                  ? weddingHeading(w.profile.wedding_date, w.profile.season)
+                  : w.name}
               </p>
               <h1>
-                {tab === "Overview" ? (
-                  <>
-                    The planning <em>desk.</em>
-                  </>
-                ) : tab === "Our plan" ? (
-                  <>
-                    Our <em>plan.</em>
-                  </>
-                ) : tab === "Photography" ? (
-                  <>
-                    Photography <em>desk.</em>
-                  </>
-                ) : tab === "Wedding profile" ? (
-                  <>
-                    Wedding <em>profile.</em>
-                  </>
-                ) : (
-                  <>
-                    Workspace <em>activity.</em>
-                  </>
-                )}
+                {tab === "Home"
+                  ? w.name
+                  : tab === "Consultation"
+                    ? "Meet your planner."
+                    : tab === "Photography"
+                      ? "Your photographer."
+                      : tab === "Activity"
+                        ? "Wedding journal."
+                        : tab + "."}
               </h1>
-              {tab === "Overview" && (
+              {tab === "Consultation" && w.profile.consultation_step && (
+                <Consultation
+                  key={w.profile.consultation_step + ":" + loadedRefreshKey}
+                  {...{ w, api, busy, perform }}
+                />
+              )}
+
+              {tab === "Home" && (
                 <>
-                  <section className="hero-panel">
-                    <div>
-                      <p className="eyebrow">
-                        <Feather size={15} /> Your planner
-                      </p>
-                      <h2>Build our wedding plan</h2>
-                      <p>
-                        Turn your wedding details into a prioritized checklist,
-                        with timing and room for the decisions you’ve already
-                        made.
-                      </p>
-                      {!active ? (
-                        <button
-                          disabled={busy}
-                          className="light-button"
-                          onClick={() =>
-                            perform(async () => {
-                              await result(
-                                api.POST("/weddings/{wid}/jobs", {
-                                  params: { path: { wid } },
-                                  body: { request_id: crypto.randomUUID() },
-                                }),
-                              );
-                            })
-                          }
-                        >
-                          Build our wedding plan <ArrowRight size={16} />
-                        </button>
-                      ) : (
-                        <span className="light-status">
-                          <Clock3 size={15} />
-                          {states[job.state]}
-                        </span>
-                      )}
-                    </div>
-                    <div aria-hidden="true" className="hero-emblem">
-                      <Flower2 size={77} strokeWidth={0.8} />
-                    </div>
-                  </section>
-                  <PhotoOverview w={w} open={() => changeTab("Photography")} />
-                  <div className="overview-grid">
-                    <section className="panel">
-                      <p className="eyebrow">
-                        <CircleHelp size={15} /> Your decisions
-                      </p>
-                      <h2>
-                        {job?.state === "ready_for_review"
-                          ? "Review your proposal"
-                          : job?.state === "needs_input"
-                            ? "A question for you"
-                            : w.photography?.state === "ready_for_review"
-                              ? "Choose photography inquiries"
-                              : w.photography?.state === "needs_input"
-                                ? "Complete the photography brief"
-                                : "No decisions waiting"}
-                      </h2>
-                      {job?.state === "ready_for_review" ? (
-                        <button
-                          className="text-button"
-                          onClick={() => changeTab("Our plan")}
-                        >
-                          Review {job.proposal?.tasks.length} suggested changes{" "}
-                          <ChevronRight size={15} />
-                        </button>
-                      ) : job?.state === "needs_input" ? (
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const booking = String(
-                              new FormData(e.currentTarget).get("booking"),
-                            ) as Models["Answer"]["booking"];
-                            void perform(async () => {
-                              await result(
-                                api.POST("/weddings/{wid}/jobs/{jid}/answer", {
-                                  params: { path: { wid, jid: job.id } },
-                                  body: { booking },
-                                }),
-                              );
-                            });
-                          }}
-                        >
-                          <label>
-                            {job.question}
-                            <select name="booking" required defaultValue="">
-                              <option value="" disabled>
-                                Select booking
-                              </option>
-                              {[...categories, "other"].map((x) => (
-                                <option key={x}>{x}</option>
-                              ))}
-                            </select>
-                          </label>
-                          <button className="secondary" disabled={busy}>
-                            Answer and resume
-                          </button>
-                        </form>
-                      ) : w.photography?.state === "ready_for_review" ||
-                        w.photography?.state === "needs_input" ? (
-                        <button
-                          className="text-button"
-                          onClick={() => changeTab("Photography")}
-                        >
-                          Open photography decision <ChevronRight size={15} />
-                        </button>
-                      ) : (
-                        <p>
-                          Questions and proposals appear here when your planner
-                          needs you.
-                        </p>
-                      )}
-                    </section>
-                    <section className="panel">
-                      <p className="eyebrow">
-                        <Sparkles size={15} /> Planner activity
-                      </p>
-                      <h2>{job ? states[job.state] : "Ready when you are"}</h2>
-                      <p>
-                        {job?.failure ||
-                          (job?.state === "running" || job?.state === "queued"
-                            ? "You can close this page while your planner works."
-                            : job?.state === "completed"
-                              ? "Your approved tasks are in the shared plan."
-                              : job
-                                ? "Build our wedding plan"
-                                : "Add what you know, then delegate your first plan.")}
-                      </p>
-                      {job?.model && (
-                        <small>
-                          {job.model.startsWith("deterministic")
-                            ? "Development planner · deterministic"
-                            : job.model}
-                        </small>
-                      )}
-                      {job?.state === "failed" && (
-                        <button
-                          className="secondary"
-                          disabled={busy}
-                          onClick={() =>
-                            perform(async () => {
-                              await result(
-                                api.POST("/weddings/{wid}/jobs/{jid}/retry", {
-                                  params: { path: { wid, jid: job.id } },
-                                }),
-                              );
-                            })
-                          }
-                        >
-                          Retry planning job
-                        </button>
-                      )}
-                      {active && (
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() =>
-                            perform(async () => {
-                              await result(
-                                api.POST("/weddings/{wid}/jobs/{jid}/cancel", {
-                                  params: { path: { wid, jid: job.id } },
-                                }),
-                              );
-                            })
-                          }
-                        >
-                          Cancel job
-                        </button>
-                      )}
-                    </section>
-                  </div>
-                  <section className="panel profile-glance">
-                    <div className="row">
-                      <h2>Wedding details</h2>
-                      <button
-                        className="text-button"
-                        onClick={() => changeTab("Wedding profile")}
-                      >
-                        Edit profile <ChevronRight size={14} />
-                      </button>
-                    </div>
-                    <div className="facts">
-                      <span>
-                        <CalendarDays />
-                        {w.profile.wedding_date ||
-                          w.profile.season ||
-                          "Date open"}
-                      </span>
-                      <span>
-                        <MapPin />
-                        {w.profile.location || "Location open"}
-                      </span>
-                      <span>
-                        <UsersRound />
-                        {w.profile.guests != null
-                          ? w.profile.guests + " guests"
-                          : "Guest count open"}
-                      </span>
-                    </div>
-                  </section>
+                  <Briefing
+                    {...{ w, api, busy, perform, build }}
+                    open={changeTab}
+                  />
                   <section className="panel">
                     <div className="row">
-                      <h2>Recent changes</h2>
+                      <h2>Recently handled</h2>
                       <button
                         className="text-button"
                         onClick={() => changeTab("Activity")}
@@ -455,7 +284,10 @@ export function Desk({
                 <Photography {...{ w, api, busy, perform }} />
               )}
               {tab === "Wedding profile" && (
-                <ProfileForm key={refreshKey} {...{ w, api, busy, perform }} />
+                <ProfileForm
+                  key={loadedRefreshKey}
+                  {...{ w, api, busy, perform }}
+                />
               )}
               {tab === "Our plan" && (
                 <div className="stack">
@@ -476,6 +308,9 @@ export function Desk({
                     openPhotography={() => changeTab("Photography")}
                   />
                 </div>
+              )}
+              {tab !== "Consultation" && (
+                <PlannerRequest {...{ w, busy, build }} open={changeTab} />
               )}
               {tab === "Activity" && (
                 <section className="panel">

@@ -345,6 +345,10 @@ export interface components {
             hours?: number | null;
             /** Names */
             names?: string[];
+            /** Quotes */
+            quotes?: {
+                [key: string]: string;
+            };
             /** Style */
             style?: string | null;
         };
@@ -358,6 +362,10 @@ export interface components {
             hours?: number | null;
             /** Names */
             names?: string[];
+            /** Quotes */
+            quotes?: {
+                [key: string]: string;
+            };
             /** Style */
             style?: string | null;
         };
@@ -465,6 +473,8 @@ export interface components {
             origin: "fixture" | "web" | "couple";
             /** Price */
             price?: string | null;
+            /** Supplied Quote */
+            supplied_quote?: string | null;
             /** Url */
             url?: string | null;
         };
@@ -549,10 +559,14 @@ export interface components {
         };
         /** Profile */
         Profile: {
+            /** Aesthetic */
+            aesthetic?: string | null;
             /** Budget */
             budget?: number | null;
             /** Completed */
             completed?: ("budget" | "guests" | "venue" | "photography" | "catering" | "ceremony" | "music" | "invitations")[];
+            /** Consultation Step */
+            consultation_step?: ("stage" | "bookings" | "setting" | "vision" | "priorities" | "budget" | "handoff") | null;
             /**
              * Currency
              * @default USD
@@ -560,14 +574,20 @@ export interface components {
             currency: string;
             /** Decisions */
             decisions?: string | null;
+            /** Delegation */
+            delegation?: string | null;
             /** Guests */
             guests?: number | null;
             /** Location */
             location?: string | null;
+            /** Planning Stage */
+            planning_stage?: ("newly_engaged" | "already_planning" | "coming_up") | null;
             /** Priorities */
             priorities?: string | null;
             /** Season */
             season?: string | null;
+            /** Traditions */
+            traditions?: string | null;
             /**
              * Unassigned Deposit
              * @default false
@@ -591,6 +611,8 @@ export interface components {
         };
         /** RequestJob */
         RequestJob: {
+            /** Consultation Revision */
+            consultation_revision?: number | null;
             /**
              * Request Id
              * Format: uuid

@@ -4,9 +4,8 @@ import { existsSync } from "node:fs";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 async function register(page: Page, email: string, password: string) {
-  await page
-    .getByRole("button", { name: "Create account", exact: true })
-    .click();
+  if (await page.getByRole("button", { name: "Meet your planner" }).count())
+    await page.getByRole("button", { name: "Meet your planner" }).click();
   await page.getByLabel("Email address", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page
@@ -21,7 +20,7 @@ test("partners delegate, leave, review and share the approved plan", async ({
   const ownerEmail = "rowan." + key + "@example.test",
     partnerEmail = "jules." + key + "@example.test";
   const password = "Fictional-" + randomUUID();
-  const name = "Rowan & Jules " + key;
+  const name = "Rowan & Jules";
   const owner = await browser.newContext(),
     partner = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -29,17 +28,39 @@ test("partners delegate, leave, review and share the approved plan", async ({
   const a = await owner.newPage(),
     b = await partner.newPage();
   await a.goto("/");
+  await expect(
+    a.getByRole("button", { name: "Meet your planner" }),
+  ).toBeVisible();
+  await a.screenshot({ path: test.info().outputPath("meet-your-planner.png") });
   await register(a, ownerEmail, password);
-  await a.getByLabel("Wedding name").fill(name);
-  await a.getByRole("button", { name: "Create wedding workspace" }).click();
-  await a.getByRole("button", { name: "Wedding profile", exact: true }).click();
-  await a.getByLabel("Approximate season").fill("Autumn");
-  await a.getByLabel("What matters most?").fill("Candid photos");
+  await a.getByLabel("Your names or wedding nickname").fill(name);
+  await a.getByRole("button", { name: "Start our consultation" }).click();
+  await a.getByLabel("We’ve already started planning").check();
+  await a.getByRole("button", { name: "Save and continue" }).click();
   await a.getByLabel("Venue booked").check();
+  await a.getByRole("button", { name: "Save and continue" }).click();
+  await expect(a.getByLabel("Season or rough timing")).toBeVisible();
+  await a.reload();
+  await a.getByLabel("Season or rough timing").fill("Autumn");
+  await a.getByRole("button", { name: "Save and continue" }).click();
+  await a.getByLabel("Target budget").fill("25000");
+  await a.getByRole("button", { name: "Save and continue" }).click();
+  await a.getByLabel("What matters most to you?").fill("Candid photos");
+  await a.getByRole("button", { name: "Save and continue" }).click();
+  await a.getByRole("button", { name: "Romantic garden" }).click();
+  await a.getByRole("button", { name: "Save and continue" }).click();
+  await expect(
+    a.getByRole("heading", { name: "Shall I put your first plan together?" }),
+  ).toBeVisible();
+  await a.screenshot({
+    path: test.info().outputPath("consultation-handoff.png"),
+  });
+  await a.getByRole("button", { name: "Wedding profile", exact: true }).click();
+  await expect(a.getByLabel("Venue booked")).toBeChecked();
   await a.getByLabel("We paid a deposit").check();
   await a.getByRole("button", { name: "Save wedding details" }).click();
   await expect(
-    a.getByRole("status").filter({ hasText: "Workspace updated" }),
+    a.getByRole("status").filter({ hasText: "Changes saved" }),
   ).toBeVisible();
   await a.getByLabel("Partner’s email").fill(partnerEmail);
   await a.getByRole("button", { name: "Create invitation link" }).click();
@@ -48,9 +69,10 @@ test("partners delegate, leave, review and share the approved plan", async ({
   await register(b, partnerEmail, password);
   await b.getByRole("button", { name: "Accept partner invitation" }).click();
   await expect(
-    b.getByRole("heading", { name: "The planning desk." }),
+    b.getByRole("heading", { name: "Shall I put your first plan together?" }),
   ).toBeVisible();
-  await a.getByRole("button", { name: "Overview", exact: true }).click();
+  await a.getByRole("button", { name: "Home", exact: true }).click();
+  await a.getByRole("button", { name: "Continue consultation" }).click();
   const receipt = a.waitForResponse(
     (r) => r.url().endsWith("/jobs") && r.request().method() === "POST",
   );
@@ -62,15 +84,24 @@ test("partners delegate, leave, review and share the approved plan", async ({
     .getByLabel("Which booking did your deposit secure?")
     .selectOption("catering");
   await b.getByRole("button", { name: "Answer and resume" }).click();
+  await expect(
+    b.getByRole("heading", { name: "Your wedding roadmap is ready." }),
+  ).toBeVisible();
+  await b.screenshot({ path: test.info().outputPath("mobile-briefing.png") });
   await b
     .getByRole("button", { name: /Review \d+ suggested changes/ })
     .click({ timeout: 35000 });
+  await expect(b.getByLabel("Add · budget")).toBeChecked();
+  await expect(b.getByLabel("Add · guests")).toBeChecked();
   await expect(b.getByLabel("Add · venue")).toHaveCount(0);
   await expect(b.getByLabel("Add · catering")).toHaveCount(0);
   const custom = "Compare candid photography portfolios";
   const photo = b
     .locator(".proposal-row")
     .filter({ has: b.getByText("Add · photography", { exact: true }) });
+  await b.getByText("Suggested starting budget", { exact: true }).click();
+  await expect(b.getByText("$12,500.00", { exact: true })).toBeVisible();
+  await photo.getByText("Adjust this milestone").click();
   await photo.getByLabel("Task title").fill(custom);
   await b.getByRole("button", { name: /Approve \d+ tasks/ }).click();
   await expect(b.getByRole("heading", { name: custom })).toBeVisible();
@@ -86,9 +117,10 @@ test("partners delegate, leave, review and share the approved plan", async ({
   const returning = await browser.newContext(),
     back = await returning.newPage();
   await back.goto("/");
+  await back.getByRole("button", { name: "Sign in", exact: true }).click();
   await back.getByLabel("Email address").fill(ownerEmail);
   await back.getByLabel("Password").fill(password);
-  await back.getByRole("button", { name: "Sign in to your desk" }).click();
+  await back.getByRole("button", { name: "Open my planner" }).click();
   await back.getByRole("button", { name: "Our plan", exact: true }).click();
   await expect(back.getByRole("heading", { name: custom })).toBeVisible();
   await expect(back.locator(".plan-summary")).toContainText("1 complete");

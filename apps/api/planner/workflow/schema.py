@@ -14,6 +14,11 @@ class Strict(BaseModel):
 
 
 class Profile(Strict):
+    consultation_step: Literal["stage", "bookings", "setting", "vision", "priorities", "budget", "handoff"] | None = None
+    planning_stage: Literal["newly_engaged", "already_planning", "coming_up"] | None = None
+    aesthetic: Text | None = None
+    traditions: Text | None = None
+    delegation: Text | None = None
     wedding_date: date | None = Field(None, ge=date(1900, 1, 1))
     season: Text | None = None
     location: Text | None = None

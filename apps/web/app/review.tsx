@@ -31,6 +31,16 @@ export function Review({ w, api, perform, busy, job }: { job: Job } & Props) {
     <section className="panel form-panel">
       <p className="eyebrow">Planner proposal</p>
       <h2>Review your plan</h2>
+      <p>
+        Choose the milestones you want to keep. Approving adds them to your
+        shared plan. You can change the wording and timing before you decide.
+      </p>
+      {!w.stale_fields.length && w.profile.budget != null && (
+        <BudgetOutline
+          budget={w.profile.budget}
+          currency={w.profile.currency || "USD"}
+        />
+      )}
       {w.stale_fields.length > 0 && (
         <div className="alert" role="status">
           Changed since this proposal: {w.stale_fields.join(", ")}.
@@ -110,48 +120,56 @@ export function Review({ w, api, perform, busy, job }: { job: Job } & Props) {
                   {old.due_date ? " · " + old.due_date : ""}
                 </p>
               )}
-              <fieldset disabled={!selected.includes(t.key)}>
-                <label>
-                  Task title
-                  <input
-                    value={t.title}
-                    onChange={(e) => change({ title: e.target.value })}
-                    required
-                    maxLength={500}
-                  />
-                </label>
-                <div className="form-grid">
+              <h3>{t.title}</h3>
+              <p>{t.reason}</p>
+              <small>
+                {t.priority} priority · {t.weeks_before} weeks before the
+                wedding
+              </small>
+              <details>
+                <summary>Adjust this milestone</summary>
+                <fieldset disabled={!selected.includes(t.key)}>
                   <label>
-                    Priority
-                    <select
-                      value={t.priority}
-                      onChange={(e) =>
-                        change({
-                          priority: e.target.value as typeof t.priority,
-                        })
-                      }
-                    >
-                      {["high", "normal", "low"].map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Weeks before wedding
+                    Task title
                     <input
-                      type="number"
-                      min={0}
-                      max={104}
+                      value={t.title}
+                      onChange={(e) => change({ title: e.target.value })}
                       required
-                      value={t.weeks_before}
-                      onChange={(e) =>
-                        change({ weeks_before: Number(e.target.value) })
-                      }
+                      maxLength={500}
                     />
                   </label>
-                </div>
-              </fieldset>
-              <p>{t.reason}</p>
+                  <div className="form-grid">
+                    <label>
+                      Priority
+                      <select
+                        value={t.priority}
+                        onChange={(e) =>
+                          change({
+                            priority: e.target.value as typeof t.priority,
+                          })
+                        }
+                      >
+                        {["high", "normal", "low"].map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Weeks before wedding
+                      <input
+                        type="number"
+                        min={0}
+                        max={104}
+                        required
+                        value={t.weeks_before}
+                        onChange={(e) =>
+                          change({ weeks_before: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+              </details>
               {date && !w.stale_fields.length && (
                 <small>
                   Proposed due date · {date.toISOString().slice(0, 10)}
@@ -168,6 +186,45 @@ export function Review({ w, api, perform, busy, job }: { job: Job } & Props) {
         </button>
       </form>
     </section>
+  );
+}
+function BudgetOutline({
+  budget,
+  currency,
+}: {
+  budget: number;
+  currency: string;
+}) {
+  const format = new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+  });
+  const scale = 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2);
+  const total = Math.round(budget * scale);
+  const event = Math.round(total * 0.5),
+    reserve = Math.round(total * 0.1);
+  const amounts = [
+    ["Venue and guest experience", event],
+    ["Other vendors and personal priorities", total - event - reserve],
+    ["Contingency", reserve],
+  ] as const;
+  return (
+    <details className="budget-outline">
+      <summary>Suggested starting budget</summary>
+      <p>
+        One starting split for your {format.format(budget)} target is 50% for
+        the setting and your guests, 40% for other priorities, and 10% in
+        reserve. Actual quotes and commitments still need review.
+      </p>
+      <dl>
+        {amounts.map(([name, minor]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{format.format(minor / scale)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 export function Plan({

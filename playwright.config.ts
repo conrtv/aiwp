@@ -5,7 +5,7 @@ export default defineConfig({
   expect: { timeout: 12000 },
   workers: 1,
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: process.env.PLANNER_WEB_URL || "http://localhost:3000",
     viewport: { width: 1280, height: 900 },
     trace: "off",
   },

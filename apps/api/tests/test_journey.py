@@ -185,3 +185,28 @@ def test_bounded_failure_recovery_and_cancel(client, monkeypatch):
     assert client.post(url + "/cancel").json()["state"] == "canceled"
     worker.process(leased)
     assert client.get(path).json()["jobs"][0]["state"] == "canceled"
+
+
+def test_consultation_handoff_preserves_shared_answers_and_replays_once(client):
+    path = setup_wedding(client)
+    initial = client.get(path).json()
+    assert initial["profile"]["consultation_step"] == "stage"
+    profile = {"planning_stage": "already_planning", "consultation_step": "handoff",
+               "aesthetic": "Garden", "completed": ["venue"]}
+    assert client.put(path + "/profile", json={"revision": 0, "profile": profile}).json()["revision"] == 1
+    # A client from before the consultation rollout edits its known fields.
+    legacy = {"completed": ["venue"], "guests": 60}
+    assert client.put(path + "/profile", json={"revision": 1, "profile": legacy}, headers=PARTNER).status_code == 200
+    request = {"request_id": str(uuid4()), "consultation_revision": 1}
+    assert client.post(path + "/jobs", json=request).status_code == 409
+    view = client.get(path).json()
+    assert view["profile"]["consultation_step"] == "handoff" and not view["jobs"]
+    assert view["profile"]["aesthetic"] == "Garden"
+    request["consultation_revision"] = view["revision"]
+    with ThreadPoolExecutor(2) as pool:
+        jobs = list(pool.map(lambda h: client.post(path + "/jobs", json=request, headers=h), [{}, PARTNER]))
+    assert [r.status_code for r in jobs] == [202, 202]
+    assert jobs[0].json()["id"] == jobs[1].json()["id"]
+    view = client.get(path, headers=PARTNER).json()
+    assert view["profile"]["consultation_step"] is None and len(view["jobs"]) == 1
+    assert view["profile"]["completed"] == ["venue"] and view["profile"]["guests"] == 60

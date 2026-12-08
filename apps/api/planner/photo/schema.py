@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, HttpUrl, StringConstraints, field_validator
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints, field_validator, model_validator
 
 from ..workflow.schema import Strict, Text
 
@@ -28,6 +28,15 @@ class Brief(Strict):
     ceiling: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=3)
     hours: int | None = Field(default=None, ge=1, le=24)
     names: list[Name] = Field(default_factory=list, max_length=6)
+    quotes: dict[Name, Annotated[str, Field(min_length=1, max_length=3000)]] = Field(default_factory=dict, max_length=6)
+
+    @model_validator(mode="after")
+    def quotes_belong_to_studios(self):
+        if self.quotes.keys() - set(self.names):
+            raise ValueError("Each supplied quote must belong to a named studio.")
+        if self.quotes and len({n.casefold() for n in self.names}) != len(self.names):
+            raise ValueError("Use a distinct name for each studio.")
+        return self
 
 
 class Exclusion(Strict):
@@ -55,6 +64,7 @@ class Snapshot(Strict):
 
 class Evidence(Strict):
     origin: Literal["fixture", "web", "couple"]
+    supplied_quote: str | None = None
     url: HttpUrl | None = None
     excerpt: Text
     price: Text | None = None

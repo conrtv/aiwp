@@ -43,6 +43,7 @@ class InviteLink(Ticket):
 
 class RequestJob(Strict):
     request_id: UUID
+    consultation_revision: int | None = Field(default=None, ge=0)
 
 
 class Answer(Strict):

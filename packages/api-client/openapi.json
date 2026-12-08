@@ -124,6 +124,20 @@
             "title": "Names",
             "type": "array"
           },
+          "quotes": {
+            "additionalProperties": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 6,
+            "propertyNames": {
+              "maxLength": 140,
+              "minLength": 1
+            },
+            "title": "Quotes",
+            "type": "object"
+          },
           "style": {
             "anyOf": [
               {
@@ -190,6 +204,20 @@
             "maxItems": 6,
             "title": "Names",
             "type": "array"
+          },
+          "quotes": {
+            "additionalProperties": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 6,
+            "propertyNames": {
+              "maxLength": 140,
+              "minLength": 1
+            },
+            "title": "Quotes",
+            "type": "object"
           },
           "style": {
             "anyOf": [
@@ -509,6 +537,17 @@
             ],
             "title": "Price"
           },
+          "supplied_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplied Quote"
+          },
           "url": {
             "anyOf": [
               {
@@ -783,6 +822,19 @@
       "Profile": {
         "additionalProperties": false,
         "properties": {
+          "aesthetic": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aesthetic"
+          },
           "budget": {
             "anyOf": [
               {
@@ -814,6 +866,26 @@
             "title": "Completed",
             "type": "array"
           },
+          "consultation_step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stage",
+                  "bookings",
+                  "setting",
+                  "vision",
+                  "priorities",
+                  "budget",
+                  "handoff"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultation Step"
+          },
           "currency": {
             "default": "USD",
             "pattern": "^[A-Z]{3}$",
@@ -832,6 +904,19 @@
               }
             ],
             "title": "Decisions"
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation"
           },
           "guests": {
             "anyOf": [
@@ -859,6 +944,22 @@
             ],
             "title": "Location"
           },
+          "planning_stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "newly_engaged",
+                  "already_planning",
+                  "coming_up"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planning Stage"
+          },
           "priorities": {
             "anyOf": [
               {
@@ -884,6 +985,19 @@
               }
             ],
             "title": "Season"
+          },
+          "traditions": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traditions"
           },
           "unassigned_deposit": {
             "default": false,
@@ -957,6 +1071,18 @@
       "RequestJob": {
         "additionalProperties": false,
         "properties": {
+          "consultation_revision": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultation Revision"
+          },
           "request_id": {
             "format": "uuid",
             "title": "Request Id",

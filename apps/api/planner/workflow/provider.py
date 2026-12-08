@@ -1,7 +1,7 @@
 import json
 import os
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
@@ -88,6 +88,12 @@ def deterministic(context: Context):
         if key == "photography" and p.currency == "USD" and p.budget is not None and p.budget <= 10000:
             title = "Compare shorter photography coverage options"
             reason += " Request shorter coverage quotes to protect your budget."
+        if p.planning_stage == "coming_up":
+            # Compress suggested lead times for late arrivals. Keep relative timing if their date is open.
+            weeks = weeks // 8
+            if p.wedding_date:
+                remaining_weeks = max(0, (p.wedding_date - date.today()).days // 7)
+                weeks = min(weeks, remaining_weeks)
         item = Draft(
             key=key,
             title=title,
@@ -104,6 +110,8 @@ def deterministic(context: Context):
         ):
             items.append(item)
     assumptions = []
+    if p.planning_stage == "coming_up":
+        assumptions.append("Timing is condensed for the final stretch. Review each milestone against your booked vendors’ deadlines.")
     if not p.wedding_date:
         assumptions.append(
             "Timing is relative to your wedding" + (f" in {p.season[:120]}." if p.season else ".")

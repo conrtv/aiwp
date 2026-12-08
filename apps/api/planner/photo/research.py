@@ -154,6 +154,7 @@ def discover(ctx: Snapshot):
                 name,
                 Evidence(
                     origin="couple",
+                    supplied_quote=ctx.brief.quotes.get(name),
                     excerpt="Added by a wedding member. Studio details have not been independently checked.",
                 ),
             )

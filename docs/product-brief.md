@@ -1,5 +1,7 @@
 # AI Wedding Planner
 
+The [complete customer journey](product/customer-journey.md) is authoritative for customer-facing design. This brief records the decision rights that support it.
+
 Couples planning their own wedding should be able to hand over administrative work at any point, from choosing a season to coordinating the day itself. One partner can start and the other can pick up the job later. Their wedding workspace owns the facts, sources, preferences, corrections, approvals and outstanding work across sessions.
 
 A couple looking for eight hours of documentary photography on October 10 with $2,500 available and one studio ruled out should be able to delegate the search. The planner owes them sourced options, open questions, comparable offers and a clear next action. If the couple already has photographers in mind, begin with those names. If they already signed a contract, begin with the booking, terms and outstanding obligations. Once they confirm a booking, connect it to their budget, payment schedule, checklist and timeline.
